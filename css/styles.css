@@ -1,0 +1,355 @@
+/* NinoVanguard // Motion Design School Inspired Studio Agro-Climate Styles */
+
+:root {
+  --bg-obsidian: #0a0b10;
+  --bg-carbon: #11131c;
+  --bg-surface: #171a26;
+  --border-hairline: rgba(255, 255, 255, 0.1);
+  --signal-coral: #ff4d2e;
+  --electric-violet: #8b5cf6;
+  --cyber-cyan: #06b6d4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: #0a0b10;
+  color: #f4f4f5;
+  scroll-behavior: smooth;
+}
+
+/* Studio Ambient Gradient Orbs (Motion Design School aesthetic) */
+.mds-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(110px);
+  opacity: 0.24;
+  animation: orbDrift 18s ease-in-out infinite alternate;
+}
+.mds-orb-1 {
+  width: 440px;
+  height: 440px;
+  top: -120px;
+  right: 8%;
+  background: radial-gradient(circle, #8b5cf6, transparent 70%);
+}
+.mds-orb-2 {
+  width: 380px;
+  height: 380px;
+  bottom: -100px;
+  left: 12%;
+  background: radial-gradient(circle, #06b6d4, transparent 70%);
+  animation-delay: -6s;
+}
+@keyframes orbDrift {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(35px, -25px) scale(1.12);
+  }
+}
+
+/* Kinetic Logo Cube */
+.mds-kinetic-cube {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+  animation: cubeSpin 7s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes cubeSpin {
+  0%, 20% {
+    transform: rotate(0deg) scale(1);
+    border-radius: 4px;
+  }
+  50% {
+    transform: rotate(180deg) scale(0.85);
+    border-radius: 9999px;
+  }
+  80%, 100% {
+    transform: rotate(360deg) scale(1);
+    border-radius: 4px;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0e1017;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.6);
+}
+
+/* Navigation states */
+.nav-item {
+  color: #a1a1aa;
+  border: 1px solid transparent;
+}
+.nav-item:hover {
+  color: #ffffff;
+  background: rgba(139, 92, 246, 0.1);
+  transform: translateX(2px);
+}
+.nav-item .nav-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: transparent;
+  transition: all 0.22s ease;
+}
+.nav-item.active {
+  color: #ffffff;
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.22), rgba(6, 182, 212, 0.08));
+  border-color: rgba(139, 92, 246, 0.45);
+  box-shadow: 0 8px 24px -10px rgba(139, 92, 246, 0.5);
+}
+.nav-item.active .nav-dot {
+  background: #06b6d4;
+  box-shadow: 0 0 10px rgba(6, 182, 212, 0.9);
+}
+
+/* Language pill buttons */
+.lang-btn {
+  color: #a1a1aa;
+}
+.lang-btn.active {
+  background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Mobile bottom dock */
+.mobile-dock-btn {
+  color: #a1a1aa;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.mobile-dock-btn.active {
+  color: #ffffff;
+  background: rgba(139, 92, 246, 0.18);
+}
+.mobile-dock-btn.active svg {
+  color: #06b6d4;
+}
+
+.safe-bottom {
+  padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+}
+
+/* Motion Design Studio Elevated Card */
+.nv-card {
+  background: linear-gradient(180deg, rgba(25, 28, 42, 0.92) 0%, rgba(17, 19, 28, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1.5rem;
+  box-shadow: 0 16px 38px -20px rgba(0, 0, 0, 0.75);
+  transition: border-color 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+.nv-card:hover {
+  border-color: rgba(139, 92, 246, 0.38);
+  box-shadow: 0 20px 44px -18px rgba(139, 92, 246, 0.22);
+}
+
+/* Studio Subtle Grid */
+.dot-grid-bg {
+  background-image: radial-gradient(rgba(139, 92, 246, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Kinetic Circular / Pill Weather Stat Dials */
+.nv-dial {
+  position: relative;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(31, 35, 51, 0.75);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.nv-dial:hover {
+  transform: translateY(-3px) scale(1.03);
+  border-color: rgba(6, 182, 212, 0.55);
+  box-shadow: 0 10px 20px -10px rgba(6, 182, 212, 0.45);
+}
+.nv-dial-light {
+  background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+  color: #09090b;
+  border-color: #ffffff;
+}
+.nv-dial-red {
+  background: linear-gradient(135deg, #ff4d2e, #e11d48);
+  color: #ffffff;
+  border-color: rgba(255, 130, 110, 0.7);
+}
+
+/* Kinetic Sun & Weather Icon Animation */
+.dot-sun-core {
+  animation: dotSunPulse 3.2s ease-in-out infinite;
+}
+.dot-sun-halo {
+  transform-origin: center;
+  animation: dotSunRotate 20s linear infinite;
+}
+@keyframes dotSunPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+@keyframes dotSunRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Heatwave Atmospheric Animation */
+body.heatwave-active #heatwave-ambient {
+  opacity: 1;
+}
+
+.heatwave-shimmer-layer {
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(circle at 75% 15%, rgba(255, 77, 46, 0.22), transparent 45%),
+    radial-gradient(circle at 20% 80%, rgba(250, 204, 21, 0.14), transparent 50%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 100, 40, 0.03) 0px,
+      rgba(255, 100, 40, 0.03) 2px,
+      transparent 2px,
+      transparent 10px
+    );
+  animation: heatShimmer 5.5s ease-in-out infinite alternate;
+}
+
+.heatwave-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 110px rgba(255, 77, 46, 0.2);
+  animation: heatPulseBorder 3.2s ease-in-out infinite;
+}
+
+@keyframes heatShimmer {
+  0% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-8px) scale(1.015);
+  }
+  100% {
+    transform: translateY(4px) scale(1.005);
+  }
+}
+
+@keyframes heatPulseBorder {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.heat-wave-ring {
+  position: absolute;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 77, 46, 0.55);
+  animation: heatRingExpand 2.8s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
+}
+.heat-wave-ring.delay-1 {
+  animation-delay: 0.9s;
+}
+.heat-wave-ring.delay-2 {
+  animation-delay: 1.8s;
+}
+@keyframes heatRingExpand {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+/* 3D Map Canvas Container */
+#india-map-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 430px;
+  background: radial-gradient(circle at 50% 45%, #161b2e 0%, #0d101b 65%, #07080e 100%);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 1px solid rgba(139, 92, 246, 0.22);
+}
+@media (min-width: 640px) {
+  #india-map-canvas-wrap {
+    height: 490px;
+  }
+}
+
+/* Toggle Switch */
+.nv-switch {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  border-radius: 9999px;
+  background: #272b3d;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+}
+.nv-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #ffffff;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.nv-switch.on {
+  background: linear-gradient(135deg, #ff4d2e, #e11d48);
+  border-color: #ff7a61;
+}
+.nv-switch.on::after {
+  transform: translateX(20px);
+}
+.nv-switch.on-green {
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+  border-color: #34d399;
+}
+.nv-switch.on-green::after {
+  transform: translateX(20px);
+}
+
+/* Progress ring */
+.progress-ring-circle {
+  transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}

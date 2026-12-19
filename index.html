@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NinoVanguard // Motion-Driven El Niño Agro-Climate OS</title>
+  <meta name="description" content="Motion-driven El Niño climate intelligence, 3D India map with major cities & custom location picker, live weather API for Nagpur, Mumbai, Amritsar, Kerala & North East, and crop irrigation control." />
+
+  <!-- Fonts: Motion Design School Studio Display (Syne) + Plus Jakarta Sans + Devanagari + Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            dot: ['"Syne"', '"Noto Sans Devanagari"', 'sans-serif'],
+            display: ['"Syne"', '"Noto Sans Devanagari"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Devanagari"', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0A0B10',
+            carbon: '#11131C',
+            surface: '#171A26',
+            surface2: '#1F2333',
+            hairline: 'rgba(255,255,255,0.10)',
+            signal: '#FF4D2E',
+            violetpulse: '#8B5CF6',
+            amberalert: '#FACC15',
+            hydro: '#06B6D4',
+            cropgreen: '#10B981',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Three.js for 3D India Terrain & Hazard Map -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-obsidian text-zinc-100 font-sans antialiased selection:bg-violetpulse selection:text-white overflow-x-hidden">
+  <!-- Studio Ambient Mesh Glow -->
+  <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div class="mds-orb mds-orb-1"></div>
+    <div class="mds-orb mds-orb-2"></div>
+  </div>
+
+  <!-- Heatwave Atmospheric Overlay (Toggled dynamically during heatwave / simulation) -->
+  <div id="heatwave-ambient" class="pointer-events-none fixed inset-0 z-0 opacity-0 transition-opacity duration-700">
+    <div class="heatwave-shimmer-layer"></div>
+    <div class="heatwave-vignette"></div>
+  </div>
+
+  <!-- App Shell -->
+  <div class="relative z-10 min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Desktop Sidebar Rail (Motion Design Studio Style) -->
+    <aside id="desktop-sidebar" class="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 shrink-0 border-r border-white/10 bg-carbon/90 backdrop-blur-xl sticky top-0 h-screen">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violetpulse via-fuchsia-500 to-signal p-[1.5px] shadow-lg shadow-violetpulse/25">
+            <div class="w-full h-full rounded-[14px] bg-carbon flex items-center justify-center relative">
+              <span class="mds-kinetic-cube"></span>
+            </div>
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-base tracking-tight leading-none text-white">NINOVANGUARD</div>
+            <div class="font-mono text-[10px] tracking-widest text-cyan-400 mt-1 uppercase" data-i18n="brand.subtitle">ENSO STUDIO // IND</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto" aria-label="Primary Navigation">
+        <button data-nav="dashboard" class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all">
+          <span class="nav-dot"></span>
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          <span class="truncate" data-i18n="nav.dashboard">Dashboard</span>
+        </button>
+
+        <button data-nav="crops" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all">
+          <span class="nav-dot"></span>
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22V10"/><path d="M12 10C12 5 7 3 3 4c0 5 3 8 9 6Z"/><path d="M12 13c0-5 5-7 9-6 0 5-3 8-9 6Z"/></svg>
+          <span class="truncate" data-i18n="nav.crops">Farm &amp; Crop Management</span>
+        </button>
+
+        <button data-nav="advisor" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all">
+          <span class="nav-dot"></span>
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>
+          <span class="truncate" data-i18n="nav.advisor">AI Advisor</span>
+        </button>
+
+        <button data-nav="sensors" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all">
+          <span class="nav-dot"></span>
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>
+          <span class="truncate" data-i18n="nav.sensors">Sensor Monitoring</span>
+        </button>
+
+        <button data-nav="water" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all">
+          <span class="nav-dot"></span>
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          <span class="truncate" data-i18n="nav.water">Water Analytics</span>
+        </button>
+
+        <button data-nav="irrigation" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all">
+          <span class="nav-dot"></span>
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v3"/><path d="M4.93 5.93l2.12 2.12"/><path d="M19.07 5.93l-2.12 2.12"/><path d="M3 13h18"/><path d="M6 17h12"/><path d="M9 21h6"/></svg>
+          <span class="truncate" data-i18n="nav.irrigation">Irrigation Control</span>
+        </button>
+
+        <button data-nav="settings" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all">
+          <span class="nav-dot"></span>
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span class="truncate" data-i18n="nav.settings">Settings</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar ENSO Telemetry Card -->
+      <div class="p-4 border-t border-white/10">
+        <div class="rounded-2xl border border-violetpulse/25 bg-gradient-to-br from-surface to-carbon p-3.5 shadow-inner">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-[10px] tracking-widest text-zinc-400 uppercase" data-i18n="enso.statusLabel">ENSO PHASE</span>
+            <span id="sidebar-oni-badge" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-signal/20 text-orange-300 border border-signal/40">ONI +1.8°C</span>
+          </div>
+          <div id="sidebar-enso-phase" class="font-display font-bold text-sm text-white">EL NIÑO // STRONG</div>
+          <div class="mt-2 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+            <div id="sidebar-enso-bar" class="h-full bg-gradient-to-r from-amber-400 via-signal to-violetpulse rounded-full" style="width: 82%"></div>
+          </div>
+          <p class="text-[11px] text-zinc-400 mt-2 leading-relaxed" id="sidebar-enso-desc">Monsoon deficit risk elevated across Vidarbha &amp; Central India.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-6">
+      <!-- Top Telemetry, Specific Location Picker & Language Bar -->
+      <header class="sticky top-0 z-30 border-b border-white/10 bg-obsidian/80 backdrop-blur-2xl">
+        <div class="max-w-[1440px] mx-auto px-3 sm:px-6 h-15 py-2 flex items-center justify-between gap-2">
+          <!-- Mobile Brand + Active Location Badge -->
+          <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+            <button id="mobile-menu-btn" class="lg:hidden p-1.5 sm:p-2 -ml-1 rounded-xl border border-white/10 bg-surface text-zinc-200 hover:bg-surface2 shrink-0" aria-label="Open menu">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            <div class="lg:hidden font-display font-extrabold text-[13px] sm:text-base tracking-tight text-white whitespace-nowrap">NINOVANGUARD</div>
+            <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-surface text-xs">
+              <span class="w-2 h-2 rounded-full bg-cropgreen animate-pulse" id="api-live-dot"></span>
+              <span class="font-mono text-zinc-200 font-semibold" id="header-region-name">NAGPUR, MH</span>
+              <span class="text-zinc-600">|</span>
+              <span class="font-mono text-cyan-400 text-[11px]" id="header-coords">21.15°N 79.09°E</span>
+            </div>
+          </div>
+
+          <!-- Center/Right: Specific Location Search + Major City Select + Alerts + Languages -->
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Quick Specific Location Search (Desktop/Tablet) -->
+            <div class="hidden xl:block relative">
+              <div class="flex items-center rounded-full bg-surface border border-white/15 px-3 py-1 focus-within:border-violetpulse transition">
+                <svg class="w-3.5 h-3.5 text-zinc-400 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="header-location-search" type="text" placeholder="Search any Indian city..." class="bg-transparent text-xs text-white placeholder-zinc-500 focus:outline-none w-40" autocomplete="off" />
+                <button id="header-gps-btn" title="Use GPS Location" class="ml-1 text-cyan-400 hover:text-white text-[11px] font-mono">GPS</button>
+              </div>
+              <div id="header-search-results" class="hidden absolute left-0 right-0 mt-1.5 rounded-2xl border border-white/15 bg-carbon shadow-2xl overflow-hidden z-50"></div>
+            </div>
+
+            <!-- Major Cities Selector -->
+            <select id="header-region-select" aria-label="Select Major Indian City" class="bg-surface border border-white/15 rounded-full px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-mono text-zinc-100 focus:outline-none focus:border-violetpulse max-w-[100px] sm:max-w-[185px]">
+              <option value="nagpur">Nagpur (Vidarbha)</option>
+              <option value="mumbai">Mumbai (Konkan)</option>
+              <option value="amritsar">Amritsar (Punjab)</option>
+              <option value="kerala">Kerala (Kochi)</option>
+              <option value="guwahati">Assam / NE (Guwahati)</option>
+              <option value="delhi">New Delhi (NCR)</option>
+              <option value="jaipur">Jaipur (Rajasthan)</option>
+              <option value="ahmedabad">Ahmedabad (Gujarat)</option>
+              <option value="pune">Pune (Deccan)</option>
+              <option value="bhopal">Bhopal (MP)</option>
+              <option value="lucknow">Lucknow (UP)</option>
+              <option value="patna">Patna (Bihar)</option>
+              <option value="kolkata">Kolkata (WB)</option>
+              <option value="hyderabad">Hyderabad (TS)</option>
+              <option value="bengaluru">Bengaluru (KA)</option>
+              <option value="chennai">Chennai (TN)</option>
+            </select>
+
+            <!-- Active Alerts Pill -->
+            <button id="header-alerts-btn" class="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-signal/40 bg-signal/15 text-orange-200 text-xs font-mono hover:bg-signal/25 transition">
+              <span class="w-1.5 h-1.5 rounded-full bg-signal animate-ping"></span>
+              <span id="header-alert-count">4</span>
+              <span class="hidden md:inline" data-i18n="header.alerts">ALERTS</span>
+            </button>
+
+            <!-- Language Selector (EN / हिं / म) -->
+            <div class="flex items-center rounded-full border border-white/15 bg-surface p-0.5" role="group" aria-label="Language Switcher">
+              <button data-lang="en" class="lang-btn active px-2 py-0.5 rounded-full text-[11px] font-mono transition">EN</button>
+              <button data-lang="hi" class="lang-btn px-2 py-0.5 rounded-full text-[11px] font-sans transition">हिं</button>
+              <button data-lang="mr" class="lang-btn px-2 py-0.5 rounded-full text-[11px] font-sans transition">म</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Mobile Slide-Over Drawer (All 7 Pages) -->
+      <div id="mobile-drawer" class="fixed inset-0 z-50 hidden lg:hidden">
+        <div id="mobile-drawer-backdrop" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+        <div class="relative w-72 max-w-[85vw] h-full bg-carbon border-r border-white/15 p-4 flex flex-col">
+          <div class="flex items-center justify-between pb-4 border-b border-white/10">
+            <div>
+              <div class="font-display font-extrabold text-lg text-white">NINOVANGUARD</div>
+              <div class="font-mono text-[10px] text-cyan-400" data-i18n="brand.subtitle">ENSO STUDIO // IND</div>
+            </div>
+            <button id="mobile-drawer-close" class="p-2 rounded-full border border-white/15 text-zinc-300">✕</button>
+          </div>
+          <nav class="mt-4 space-y-1.5 flex-1 overflow-y-auto" id="mobile-drawer-nav"></nav>
+        </div>
+      </div>
+
+      <!-- Main Page Viewport -->
+      <main id="app-main" class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+        <div class="flex items-center justify-center py-24 font-mono text-xs text-zinc-400 tracking-widest">
+          LOADING MOTION-DRIVEN TELEMETRY...
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation Dock -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/15 bg-obsidian/92 backdrop-blur-xl px-2 py-1.5 flex items-center justify-around safe-bottom" aria-label="Mobile Navigation">
+    <button data-nav="dashboard" class="mobile-dock-btn active flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px]">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span data-i18n="navShort.dashboard">Home</span>
+    </button>
+    <button data-nav="crops" class="mobile-dock-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px]">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22V10"/><path d="M12 10C12 5 7 3 3 4c0 5 3 8 9 6Z"/><path d="M12 13c0-5 5-7 9-6 0 5-3 8-9 6Z"/></svg>
+      <span data-i18n="navShort.crops">Crops</span>
+    </button>
+    <button data-nav="advisor" class="mobile-dock-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px]">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>
+      <span data-i18n="navShort.advisor">AI</span>
+    </button>
+    <button data-nav="irrigation" class="mobile-dock-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px]">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+      <span data-i18n="navShort.irrigation">Irrigate</span>
+    </button>
+    <button id="mobile-dock-more" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] text-zinc-400">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>
+      <span data-i18n="navShort.more">More</span>
+    </button>
+  </nav>
+
+  <!-- Add / Edit Crop Modal -->
+  <div id="crop-modal" role="dialog" aria-modal="true" aria-labelledby="crop-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="crop-modal-backdrop" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-lg rounded-3xl border border-white/15 bg-carbon p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-white/10">
+        <h3 class="font-display font-bold text-lg text-white" id="crop-modal-title" data-i18n="crops.addModalTitle">ADD CROP FIELD</h3>
+        <button id="crop-modal-close" aria-label="Close modal" class="w-8 h-8 rounded-full border border-white/15 flex items-center justify-center text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <form id="crop-form" class="mt-4 space-y-4">
+        <input type="hidden" id="crop-edit-id" value="" />
+        <div>
+          <label for="crop-field-name" class="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5" data-i18n="crops.fieldName">Field Name / Plot</label>
+          <input id="crop-field-name" type="text" required placeholder="e.g. Katol North Block A" class="w-full rounded-xl bg-surface border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-violetpulse" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="crop-type" class="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5" data-i18n="crops.cropType">Crop Type</label>
+            <select id="crop-type" class="w-full rounded-xl bg-surface border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-violetpulse">
+              <option value="nagpur_orange">Nagpur Orange (Santra)</option>
+              <option value="cotton">Cotton (Bt Cotton)</option>
+              <option value="soybean">Soybean</option>
+              <option value="wheat">Wheat</option>
+              <option value="tur_pigeonpea">Tur (Pigeon Pea)</option>
+              <option value="gram_chana">Chickpea (Chana)</option>
+            </select>
+          </div>
+          <div>
+            <label for="crop-size" class="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5" data-i18n="crops.fieldSize">Field Size (Acres)</label>
+            <input id="crop-size" type="number" step="0.1" min="0.2" max="500" value="3.5" required class="w-full rounded-xl bg-surface border border-white/15 px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-violetpulse" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="crop-soil" class="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5" data-i18n="crops.soilType">Soil Type</label>
+            <select id="crop-soil" class="w-full rounded-xl bg-surface border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-violetpulse">
+              <option value="black_cotton">Black Cotton (Vertisol)</option>
+              <option value="clay_loam">Clay Loam</option>
+              <option value="loamy">Medium Loamy</option>
+              <option value="sandy_loam">Sandy Loam</option>
+            </select>
+          </div>
+          <div>
+            <label for="crop-stage" class="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5" data-i18n="crops.growthStage">Growth Stage</label>
+            <select id="crop-stage" class="w-full rounded-xl bg-surface border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-violetpulse">
+              <option value="germination">Germination / Establishment</option>
+              <option value="vegetative">Vegetative Growth</option>
+              <option value="flowering">Flowering (Critical)</option>
+              <option value="fruiting">Fruiting / Boll / Grain Fill</option>
+              <option value="ripening">Maturity / Harvest</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="crop-moisture" class="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">
+            <span data-i18n="crops.currentMoisture">Current Soil Moisture (%)</span>: <span id="crop-moisture-val" class="text-white">42%</span>
+          </label>
+          <input id="crop-moisture" type="range" min="8" max="90" value="42" class="w-full accent-violetpulse" />
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" id="crop-modal-cancel" class="px-4 py-2 rounded-full border border-white/15 text-xs font-mono text-zinc-300 hover:bg-surface2" data-i18n="common.cancel">CANCEL</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-gradient-to-r from-violetpulse to-cyan-500 text-white text-xs font-mono font-semibold hover:brightness-110 transition" data-i18n="common.save">SAVE CROP</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Alerts Drawer Modal -->
+  <div id="alerts-drawer" class="fixed inset-0 z-50 hidden justify-end">
+    <div id="alerts-drawer-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-md h-full bg-carbon border-l border-white/15 p-5 flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-white/10">
+        <div>
+          <h3 class="font-display font-bold text-lg text-white" data-i18n="alerts.centerTitle">TELEMETRY ALERTS</h3>
+          <p class="font-mono text-[10px] text-zinc-400 mt-0.5" data-i18n="alerts.centerSub">LIVE CLIMATE, SOIL &amp; SENSOR TRIGGERS</p>
+        </div>
+        <button id="alerts-drawer-close" class="w-8 h-8 rounded-full border border-white/15 flex items-center justify-center text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <div id="alerts-drawer-list" class="mt-4 flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Application Scripts -->
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/map3d.js"></script>
+  <script type="module" src="js/motion-effects.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
